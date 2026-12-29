@@ -27,3 +27,4 @@ docker/postgres/dest
 docker/postgres/src
 docker/prometheus
 .idea
+.omo
