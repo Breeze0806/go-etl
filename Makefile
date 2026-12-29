@@ -52,6 +52,24 @@ release:
 	cd cmd/datax && go build -ldflags="-s -w" && cd ../..
 	@echo "Release..."
 	go run tools/datax/release/main.go
+
+# The desktop user interface. It is a separate Go module that needs Go 1.27
+# or later, because the MyGo framework requires it.
+#
+# The generation step needs the module graph of the root module to be
+# complete. GOFLAGS=-mod=mod lets the go command complete it, the same way
+# "make dependencies" does.
+.PHONY: ui
+ui:
+	@echo "Generate..."
+	IGNORE_PACKAGES=$(if $(IGNORE_PACKAGES),$(IGNORE_PACKAGES),db2) GOFLAGS=-mod=mod go generate ./...
+	@echo "Build..."
+	cd cmd/etlui && go build -o ../../release/bin/go-etl-ui . && cd ../..
+	@echo "Done. Run release/bin/go-etl-ui"
+
+.PHONY: ui-test
+ui-test:
+	cd cmd/etlui && go test ./... && cd ../..
 .PHONY: doc
 doc:
 	@godoc -http=:6080
